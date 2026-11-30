@@ -14,7 +14,7 @@
   <a href="https://docs.membase.com">Docs</a> ·
   <a href="https://app.membase.com">Web app</a> ·
   <a href="https://github.com/membaseai/membase">GitHub</a> ·
-  <a href="https://discord.gg/G6frJAJxdV">Discord</a>
+  <a href="https://discord.gg/hjrfr9qu9D">Discord</a>
 </p>
 
 ```bash
