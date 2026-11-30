@@ -19,7 +19,7 @@
   <a href="https://membase.com">Website</a> ·
   <a href="https://docs.membase.com">Docs</a> ·
   <a href="https://app.membase.com">Web app</a> ·
-  <a href="https://discord.gg/G6frJAJxdV">Discord</a> ·
+  <a href="https://discord.gg/hjrfr9qu9D">Discord</a> ·
   <a href="https://x.com/Membase_">X</a>
 </p>
 

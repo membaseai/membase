@@ -1,5 +1,10 @@
 # Changelog
 
+## membase-ai 0.4.3 — the new Discord invite
+
+- The README, and with it the PyPI page, links the community Discord at
+  `discord.gg/hjrfr9qu9D` (the old `G6frJAJxdV` invite is retired). No code changes.
+
 ## membase-ai 0.4.2 — no wallet tools, Membase on PyPI
 
 - The `automem_*` MCP tools are removed, together with the `MEMBASE_PRIVATE_KEY` setting that
