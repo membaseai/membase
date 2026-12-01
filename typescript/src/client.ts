@@ -98,7 +98,7 @@ export class Membase {
     /** Save one fact into this key's write target; the receipt is the note it was written as. */
     add: (params: { content: string; title?: string }): Promise<Receipt> =>
       this.request("POST", "/v1/memories/add", { body: { content: params.content, title: params.title ?? "" } }),
-    /** Forget one learned fact. Needs Full access and `confirm: true`; otherwise `ConfirmationRequiredError` (428) and nothing changes. */
+    /** Forget one learned fact. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428) and nothing changes. */
     forget: (memoryId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("memories", memoryId)}/forget`, { query: { confirm: flag(params.confirm) } }),
   };
@@ -115,7 +115,7 @@ export class Membase {
       this.request("POST", "/v1/documents/add", {
         body: { content: params.content, url: params.url, title: params.title ?? "", custom_id: params.customId ?? "" },
       }),
-    /** Withdraw a document and what was learned from it. Needs Full access and `confirm: true`; otherwise `ConfirmationRequiredError` (428). */
+    /** Withdraw a document and what was learned from it. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428). */
     delete: (documentId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("documents", documentId)}/delete`, { query: { confirm: flag(params.confirm) } }),
   };
@@ -128,7 +128,7 @@ export class Membase {
     /** Keep one statement about the user; `created: false` when the same one was already kept. */
     add: (params: { content: string }): Promise<ProfileFactAdded> =>
       this.request("POST", "/v1/profile-facts/add", { body: { content: params.content } }),
-    /** Forget one statement. Needs Full access and `confirm: true`; otherwise `ConfirmationRequiredError` (428) and nothing changes. */
+    /** Forget one statement. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428) and nothing changes. */
     forget: (factId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("profile-facts", factId)}/forget`, { query: { confirm: flag(params.confirm) } }),
   };
@@ -162,7 +162,7 @@ export class Membase {
         contentRange: res.headers.get("content-range") ?? "",
       };
     },
-    /** Forget one item and remove its file. Needs Full access and `confirm: true`; otherwise `ConfirmationRequiredError` (428). */
+    /** Forget one item and remove its file. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428). */
     delete: (mediaId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("media", mediaId)}/delete`, { query: { confirm: flag(params.confirm) } }),
   };
@@ -190,7 +190,7 @@ export class Membase {
     return this.request("POST", "/v1/search", { body: { q: params.q, limit: params.limit, mode: params.mode ?? "full" } });
   }
 
-  /** One answer to `message`, written by the memory from the Memories in reach; the passages are not returned. Needs a credential that holds `ask` (a marketplace buyer's). */
+  /** One answer to `message`, written by the memory from the Memories in reach; the passages are not returned. Needs a credential that holds `ask_memory` (an agent exposure's); a developer key and a marketplace buyer get `PermissionDeniedError` (403) and search instead. */
   ask(params: { message: string }): Promise<Answer> {
     return this.request("POST", "/v1/ask", { body: { message: params.message } });
   }
@@ -216,7 +216,7 @@ export class Membase {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.apiKey}`,
       Accept: opts.raw ? "*/*" : "application/json",
-      "User-Agent": `unibaseio-membase-typescript/${VERSION}`,
+      "User-Agent": `membase-typescript/${VERSION}`,
       ...opts.headers,
     };
     let body: string | undefined;

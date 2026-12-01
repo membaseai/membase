@@ -101,7 +101,8 @@ class Membase:
     def ask(self, message: str) -> dict:
         """One answer to ``message``, written by the memory from the Memories in reach:
         ``{answer, citations: [{memory_name}], partial}``. The passages are not returned. Needs
-        a credential that holds ``ask`` (a marketplace buyer's)."""
+        a credential that holds ``ask_memory`` (an agent exposure's); a developer key and a
+        marketplace buyer get ``PermissionDeniedError`` (403) and search instead."""
         return self._request("POST", "/v1/ask", json={"message": message})
 
     def capabilities(self) -> dict:
@@ -211,7 +212,7 @@ class _Memories:
         return self._c._request("POST", "/v1/memories/add", json={"content": content, "title": title})
 
     def forget(self, memory_id: str, *, confirm: bool = False) -> dict:
-        """Forget one learned fact (the material it came from stays). Needs Full access and
+        """Forget one learned fact (the material it came from stays). Needs Full and
         ``confirm=True``; without it nothing changes and :class:`ConfirmationRequiredError` is
         raised."""
         return self._c._request("POST", _path("memories", memory_id) + "/forget", params={"confirm": _flag(confirm)})
@@ -235,7 +236,7 @@ class _ProfileFacts:
         return self._c._request("POST", "/v1/profile-facts/add", json={"content": content})
 
     def forget(self, fact_id: str, *, confirm: bool = False) -> dict:
-        """Forget one statement. Needs Full access and ``confirm=True``; without it nothing
+        """Forget one statement. Needs Full and ``confirm=True``; without it nothing
         changes and :class:`ConfirmationRequiredError` is raised."""
         return self._c._request(
             "POST", _path("profile-facts", fact_id) + "/forget", params={"confirm": _flag(confirm)}
@@ -277,7 +278,7 @@ class _Documents:
 
     def delete(self, document_id: str, *, confirm: bool = False) -> dict:
         """Withdraw a document and what every Memory learned from it (hosted, the file goes to
-        the Files trash). Needs Full access and ``confirm=True``; without it nothing changes and
+        the Files trash). Needs Full and ``confirm=True``; without it nothing changes and
         :class:`ConfirmationRequiredError` is raised."""
         return self._c._request("POST", _path("documents", document_id) + "/delete", params={"confirm": _flag(confirm)})
 

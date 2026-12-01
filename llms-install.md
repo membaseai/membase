@@ -22,10 +22,11 @@ Add this to `cline_mcp_settings.json` (MCP Servers › Configure › Configure M
 ```
 
 On first use Cline opens Membase's sign-in and consent page in the browser. The user signs in,
-ticks the Memories Cline may use, and approves. A connection made this way only reads: it can
-search and list memories, photos and videos, and, if the user allows it, the profile.
+chooses the access level (Read & write by default; Read only if Cline asked only to read), the
+Memories Cline may use and whether it reads their profile, and approves. The user can change
+any of this later on Cline's page under Connect in the Membase app.
 
-To let Cline also save to memory, ask the user for a developer key instead of signing in. They
+To use a key the user created instead of signing in, ask the user for a developer key. They
 create one in the Membase app (https://app.membase.com) under Connect › Developer keys › Create
 key; it starts with `mbk_`. Add it as a header:
 
