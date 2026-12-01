@@ -38,7 +38,7 @@ const { items: facts } = await client.memories.list({ limit: 20 });   // mem_ id
 await client.documents.list({ kind: "file" });
 await client.profileFacts.list();                    // who the user is (the key needs Your profile ticked)
 await client.capabilities();                          // what this key may do, the Memories it reaches, the rules
-await client.memories.forget(facts[0].id, { confirm: true });   // Full access; confirm means the person agreed
+await client.memories.forget(facts[0].id, { confirm: true });   // Full; confirm means the person agreed
 ```
 
 No call names a Memory: reads cover every Memory the key reaches, and writes land in its write

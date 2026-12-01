@@ -41,7 +41,7 @@ export class APITimeoutError extends APIConnectionError {}
 export class APIStatusError extends MembaseError {}
 /** 400 — a malformed request: an empty `q`, both `content` and `url`, a list `limit` outside 1–1000. */
 export class BadRequestError extends APIStatusError {}
-/** 401 — the request carried no bearer at all. */
+/** 401 — the request carried no bearer at all, or a consent token (one issued to an AI app on the MCP consent screen works only at `/mcp-http`). */
 export class AuthenticationError extends APIStatusError {}
 /** 403 (`code: unauthorized`) — an unknown, expired or revoked key, or a verb above its access level. */
 export class PermissionDeniedError extends APIStatusError {}
@@ -51,11 +51,11 @@ export class NotFoundError extends APIStatusError {}
 export class ConflictError extends APIStatusError {}
 /** 422 — a request the API cannot take (`validation`: an unknown field such as `container`, a value out of range), or the account's memory cannot run a turn on this deployment (`capability_unavailable`). */
 export class UnprocessableEntityError extends APIStatusError {}
-/** 422 `write_target_required` — a write from a key that reaches several Memories and has no write target. Nothing was written; the key's owner sets where its writes go. */
+/** 422 `write_target_required` — a write from a key that reaches no text Memory, or several and has none chosen under Writes go to. Nothing was written; the key's owner sets where its writes go. */
 export class WriteTargetRequiredError extends UnprocessableEntityError {}
 /** 428 `confirmation_required` — a removal without `confirm: true`, or one this key may not carry out on its own. Nothing changed; `details` names the target (`id`, `verb`, …). */
 export class ConfirmationRequiredError extends APIStatusError {}
-/** 429 — the account's turn budget is spent for now. */
+/** 429 — `rate_limited` (the account's turn budget or the key's per-minute requests are spent for now) or `quota_exceeded` (storage full, plan not active, or a marketplace credential's searches for the period used up); read `.code`. */
 export class RateLimitError extends APIStatusError {}
 /** 5xx. */
 export class InternalServerError extends APIStatusError {}

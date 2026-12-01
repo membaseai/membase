@@ -46,7 +46,8 @@ class BadRequestError(APIStatusError):
 
 
 class AuthenticationError(APIStatusError):
-    """401 — the request carried no bearer at all."""
+    """401 — the request carried no bearer at all, or a consent token (one issued to an AI app
+    on the MCP consent screen works only at ``/mcp-http``)."""
 
 
 class PermissionDeniedError(APIStatusError):
@@ -68,8 +69,8 @@ class UnprocessableEntityError(APIStatusError):
 
 
 class WriteTargetRequiredError(UnprocessableEntityError):
-    """422 ``write_target_required`` — a write from a key that reaches several Memories and has no
-    write target. Nothing was written; the key's owner sets where its writes go (no request names
+    """422 ``write_target_required`` — a write from a key that reaches no text Memory, or several
+    and has none chosen under Writes go to. Nothing was written; the key's owner sets where its writes go (no request names
     a Memory)."""
 
 
@@ -79,7 +80,9 @@ class ConfirmationRequiredError(APIStatusError):
 
 
 class RateLimitError(APIStatusError):
-    """429 — the account's turn budget is spent for now."""
+    """429 — ``rate_limited`` (the account's turn budget or the key's per-minute requests are spent
+    for now) or ``quota_exceeded`` (storage full, plan not active, or a marketplace credential's
+    searches for the period used up); read ``.code``."""
 
 
 class InternalServerError(APIStatusError):

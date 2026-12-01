@@ -67,7 +67,7 @@ class Media:
         )
 
     def delete(self, media_id: str, *, confirm: bool = False) -> dict:
-        """Forget one item and remove its file. Needs Full access and ``confirm=True``; without it
+        """Forget one item and remove its file. Needs Full and ``confirm=True``; without it
         nothing changes and :class:`~membase.ConfirmationRequiredError` is raised."""
         return self._c._request(
             "POST", f"/v1/media/{quote(media_id, safe='')}/delete", params={"confirm": "true" if confirm else "false"}
