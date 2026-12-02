@@ -29,7 +29,7 @@ import { Membase } from "@membaseai/membase";
 
 const client = new Membase();
 
-await client.add({ content: "Call notes with Acme: they want SSO before the pilot.", customId: "call-2026-09-24" });
+await client.add({ content: "Call notes with Acme: they want SSO before the pilot.", customId: "call-2026-09-24", wait: true });
 const { items, partial } = await client.search({ q: "what does Acme need before the pilot", limit: 5 });
 console.log(items[0].content, items[0].memory_name);
 
@@ -40,6 +40,12 @@ await client.profileFacts.list();                    // who the user is (the key
 await client.capabilities();                          // what this key may do, the Memories it reaches, the rules
 await client.memories.forget(facts[0].id, { confirm: true });   // Full; confirm means the person agreed
 ```
+
+A write is accepted at once and learned in the background, usually within a few seconds;
+search finds it once it is learned. `wait: true` on any add answers only then, with `status`
+`succeeded`, `failed`, or `pending` and a `reason` (`credits_used_up`: the account's AI credits
+are spent and nothing is learned until a plan, a model key or a connected Claude or ChatGPT
+account is added).
 
 No call names a Memory: reads cover every Memory the key reaches, and writes land in its write
 target. Ids are typed (`mem_…` a fact, `doc_…` a document, `med_…` a photo or video); lists are

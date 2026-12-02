@@ -251,3 +251,33 @@ def test_a_media_file_is_read_with_the_key_and_a_range():
     assert seen[0].headers["authorization"] == "Bearer mbk_test"
     m.media.file("med_1", thumb="shots/0001.jpg")
     assert seen[1].url.path == "/v1/media/med_1/thumbs/shots/0001.jpg" and "range" not in seen[1].headers
+
+
+def test_add_with_wait_answers_once_learning_settles(monkeypatch):
+    """Learning runs after the add: `wait=True` reads the document until every Memory succeeded
+    or failed, or learning is held with a reason (credits used up) — never past its timeout."""
+    from membase import APITimeoutError
+
+    monkeypatch.setattr("membase.client.time.sleep", lambda s: None)
+    receipt = httpx.Response(202, json={"id": "doc_a", "kind": "note", "status": "processing",
+                                        "learning": [{"memory_name": "M", "status": "processing"}]})
+
+    def doc(status, reason=None):
+        entry = {"memory_name": "M", "status": status, **({"reason": reason} if reason else {})}
+        return httpx.Response(200, json={"id": "doc_a", "kind": "note", "learning": [entry]})
+
+    m, seen = _recording([receipt, doc("processing"), doc("succeeded")])
+    out = m.memories.add("prefers dark mode", wait=True)
+    assert out["id"] == "doc_a" and out["status"] == "succeeded"
+    assert [r.url.path for r in seen] == ["/v1/memories/add"] + ["/v1/documents/doc_a"] * 2
+    m, _ = _recording([receipt, doc("pending", "credits_used_up")])
+    out = m.add("notes", wait=True)
+    assert out["status"] == "pending" and out["learning"][0]["reason"] == "credits_used_up"
+    m, _ = _recording([receipt, doc("failed")])
+    assert m.documents.add("notes", wait=True)["status"] == "failed"
+    m, seen = _recording([receipt])
+    assert m.memories.add("x")["status"] == "processing" and len(seen) == 1, "no wait unless asked"
+    monkeypatch.setattr("membase.client.WAIT_SECONDS", 0)
+    m, _ = _recording([receipt, doc("processing")])
+    with pytest.raises(APITimeoutError, match="still learning"):
+        m.memories.add("x", wait=True)

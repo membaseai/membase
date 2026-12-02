@@ -2,12 +2,14 @@
 
 import { APIConnectionError, APITimeoutError, errorFor } from "./errors.js";
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.4.1";
 export const DEFAULT_BASE_URL = "https://api.app.membase.com";
 /** The first search after a quiet spell can take up to a minute while the memory wakes. */
 export const DEFAULT_TIMEOUT_MS = 90_000;
 export const DEFAULT_MAX_RETRIES = 2;
 const RETRY_STATUSES = new Set([408, 409, 429]);
+/** How long `add({ wait: true })` waits for learning; a note takes a few seconds. */
+export const WAIT_MS = 120_000;
 
 type Fetch = typeof fetch;
 
@@ -34,7 +36,7 @@ export interface Page<T> { items: T[]; has_more: boolean; partial: PartialMemory
 /** A fact a Memory learned (`mem_…`). */
 export interface Memory { id: string; content: string; title?: string; memory_name: string; source_time?: string | null; recorded_at?: string | null; [k: string]: unknown }
 export type LearningStatus = "succeeded" | "processing" | "pending" | "failed";
-export interface Learning { memory_name: string; status: LearningStatus | string }
+export interface Learning { memory_name: string; status: LearningStatus | string; reason?: string; message?: string }
 /** Material handed in (`doc_…`): a file or page (`kind: "file"`) or the note a fact was written as (`kind: "note"`). */
 export interface Document { id: string; kind: "file" | "note" | string; title: string; memory_name: string; custom_id?: string; created_at?: string | null; updated_at?: string | null; learning?: Learning[]; [k: string]: unknown }
 /** A write's answer (HTTP 202): the document it landed as, and where its learning stands. */
@@ -67,6 +69,8 @@ export interface AddParams {
   title?: string;
   /** Your own id; adding the same customId again is a no-op. */
   customId?: string;
+  /** Answer once the document is learned (a few seconds), so a search right after finds it. */
+  wait?: boolean;
 }
 
 export interface SearchParams {
@@ -95,9 +99,11 @@ export class Membase {
       this.request("GET", "/v1/memories", { query: { limit: params.limit } }),
     /** One fact, at any age. */
     get: (memoryId: string): Promise<Memory> => this.request("GET", item("memories", memoryId)),
-    /** Save one fact into this key's write target; the receipt is the note it was written as. */
-    add: (params: { content: string; title?: string }): Promise<Receipt> =>
-      this.request("POST", "/v1/memories/add", { body: { content: params.content, title: params.title ?? "" } }),
+    /** Save one fact into this key's write target; the receipt is the note it was written as. Learning runs after the receipt, for a few seconds; `wait: true` answers once it is done, so a search right after finds it. */
+    add: async (params: { content: string; title?: string; wait?: boolean }): Promise<Receipt> => {
+      const receipt: Receipt = await this.request("POST", "/v1/memories/add", { body: { content: params.content, title: params.title ?? "" } });
+      return params.wait ? this.learned(receipt) : receipt;
+    },
     /** Forget one learned fact. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428) and nothing changes. */
     forget: (memoryId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("memories", memoryId)}/forget`, { query: { confirm: flag(params.confirm) } }),
@@ -111,10 +117,12 @@ export class Membase {
     /** One document, with `learning`: how far each Memory got in learning it. */
     get: (documentId: string): Promise<Document> => this.request("GET", item("documents", documentId)),
     /** Hand in a document (its text, or a public `url`) to this key's write target. */
-    add: (params: AddParams): Promise<Receipt> =>
-      this.request("POST", "/v1/documents/add", {
+    add: async (params: AddParams): Promise<Receipt> => {
+      const receipt: Receipt = await this.request("POST", "/v1/documents/add", {
         body: { content: params.content, url: params.url, title: params.title ?? "", custom_id: params.customId ?? "" },
-      }),
+      });
+      return params.wait ? this.learned(receipt) : receipt;
+    },
     /** Withdraw a document and what was learned from it. Needs Full and `confirm: true`; otherwise `ConfirmationRequiredError` (428). */
     delete: (documentId: string, params: { confirm?: boolean } = {}): Promise<Removed> =>
       this.request("POST", `${item("documents", documentId)}/delete`, { query: { confirm: flag(params.confirm) } }),
@@ -198,6 +206,21 @@ export class Membase {
   /** What this key may do (`actions`: `search`, `memories.add`, …), the Memories it reaches (by name and kind) and the user's standing `rules`. */
   capabilities(): Promise<Capabilities> {
     return this.request("GET", "/v1/capabilities");
+  }
+
+  /** A write's receipt once its learning settled (`wait: true`): `status` and `learning` say how it ended — `succeeded`, `failed`, or held with a `reason` such as `credits_used_up`. `APITimeoutError` past `WAIT_MS`. */
+  private async learned(receipt: Receipt): Promise<Receipt> {
+    const deadline = Date.now() + WAIT_MS;
+    while (receipt.id && receipt.status !== "succeeded") {
+      const { learning = [] } = await this.documents.get(receipt.id);
+      if (learning.every((e) => e.status === "succeeded" || e.status === "failed" || e.reason)) {
+        const status = learning.some((e) => e.status === "failed") ? "failed" : learning.every((e) => e.status === "succeeded") ? "succeeded" : "pending";
+        return { ...receipt, status, learning };
+      }
+      if (Date.now() >= deadline) throw new APITimeoutError(`${receipt.id} was still learning after ${WAIT_MS} ms`);
+      await sleep(1000);
+    }
+    return receipt;
   }
 
   private async request<T>(
