@@ -1,5 +1,5 @@
 /** The client against a scripted `fetch`: request shapes, error classes, retries. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Membase,
   PermissionDeniedError,
@@ -160,6 +160,26 @@ describe("Membase", () => {
     const v = await c.add({ content: "x" }).catch((x) => x);
     expect(v).toBeInstanceOf(UnprocessableEntityError);
     expect(v).not.toBeInstanceOf(WriteTargetRequiredError);
+  });
+
+  it("adds with wait: true and answers once learning settles", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const receipt = { status: 202, body: { id: "doc_a", kind: "note", status: "processing", learning: [{ memory_name: "M", status: "processing" }] } };
+      const doc = (status: string, reason?: string) => ({ status: 200, body: { id: "doc_a", kind: "note", learning: [{ memory_name: "M", status, ...(reason ? { reason } : {}) }] } });
+      const { calls, fetchImpl } = scripted([receipt, doc("processing"), doc("succeeded"), receipt, doc("pending", "credits_used_up"), receipt]);
+      const c = new Membase({ apiKey: "mbk_test", baseUrl: "https://api.example.test", fetch: fetchImpl, maxRetries: 0 });
+      const first = c.memories.add({ content: "x", wait: true });
+      await vi.runAllTimersAsync();
+      expect((await first).status).toBe("succeeded");
+      expect(calls.map((x) => x.url.pathname)).toEqual(["/v1/memories/add", "/v1/documents/doc_a", "/v1/documents/doc_a"]);
+      const held = await c.add({ content: "x", wait: true });
+      expect(held.status).toBe("pending");
+      expect(held.learning[0].reason).toBe("credits_used_up");
+      expect((await c.memories.add({ content: "x" })).status).toBe("processing");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("maps statuses to error classes and keeps the envelope", async () => {

@@ -174,8 +174,9 @@ class LocalBackend:
             from membase_core.conversation.multiround import _recall_episodes
 
             cfg = engine.retrieval_config
+            # The read connection (membase-core 0.3.8): searched beside a learning write.
             found = sorted(
-                _recall_episodes(engine.conn, engine.faiss, q, k, owner=cfg.owner, pool=cfg.recall_pool),
+                _recall_episodes(engine.reader, engine.faiss, q, k, owner=cfg.owner, pool=cfg.recall_pool),
                 key=lambda c: c.rrf, reverse=True,
             )
         else:

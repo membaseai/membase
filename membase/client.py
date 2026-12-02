@@ -18,6 +18,8 @@ DEFAULT_BASE_URL = "https://api.app.membase.com"
 # The first search after a quiet spell can take up to a minute while the memory wakes.
 DEFAULT_TIMEOUT = 90.0
 DEFAULT_MAX_RETRIES = 2
+# How long ``add(..., wait=True)`` waits for learning; a note takes a few seconds.
+WAIT_SECONDS = 120.0
 _RETRY_STATUSES = {408, 409, 429}
 
 
@@ -83,10 +85,11 @@ class Membase:
         url: str | None = None,
         title: str = "",
         custom_id: str = "",
+        wait: bool = False,
     ) -> dict:
         """Hand in a document (its text, or a public ``url`` to fetch); the same as
         ``documents.add``."""
-        return self.documents.add(content, url=url, title=title, custom_id=custom_id)
+        return self.documents.add(content, url=url, title=title, custom_id=custom_id, wait=wait)
 
     def search(self, q: str, *, limit: int | None = None, mode: str = "full") -> dict:
         """The passages the Memories in reach hold on ``q``, most relevant first: ``items`` (each
@@ -111,6 +114,22 @@ class Membase:
         ``retention_notice``, ``version``) and ``features``. Not permission: every call is still
         checked when made."""
         return self._request("GET", "/v1/capabilities")
+
+    def _learned(self, receipt: dict) -> dict:
+        """A write's receipt once its learning settled (``wait=True``): ``status`` and ``learning``
+        say how it ended — ``succeeded``, ``failed``, or held with a ``reason`` such as
+        ``credits_used_up``. :class:`APITimeoutError` past ``WAIT_SECONDS``."""
+        deadline = time.monotonic() + WAIT_SECONDS
+        while receipt.get("id") and receipt.get("status") != "succeeded":
+            learning = self._request("GET", _path("documents", receipt["id"])).get("learning") or []
+            states = {e.get("status") for e in learning}
+            if all(e.get("status") in ("succeeded", "failed") or e.get("reason") for e in learning):
+                status = "succeeded" if states <= {"succeeded"} else "failed" if "failed" in states else "pending"
+                return {**receipt, "status": status, "learning": learning}
+            if time.monotonic() >= deadline:
+                raise APITimeoutError(f"{receipt['id']} was still learning after {WAIT_SECONDS:g}s")
+            time.sleep(1.0)
+        return receipt
 
     def close(self) -> None:
         if self._owns_http:
@@ -206,10 +225,12 @@ class _Memories:
         """One fact, at any age."""
         return self._c._request("GET", _path("memories", memory_id))
 
-    def add(self, content: str, *, title: str = "") -> dict:
+    def add(self, content: str, *, title: str = "", wait: bool = False) -> dict:
         """Save one fact into this key's write target. The receipt is the note it was written as:
-        ``{id: "doc_…", kind: "note", status, learning}``."""
-        return self._c._request("POST", "/v1/memories/add", json={"content": content, "title": title})
+        ``{id: "doc_…", kind: "note", status, learning}``. Learning runs after the receipt, for a
+        few seconds; ``wait=True`` answers once it is done, so a search right after finds it."""
+        receipt = self._c._request("POST", "/v1/memories/add", json={"content": content, "title": title})
+        return self._c._learned(receipt) if wait else receipt
 
     def forget(self, memory_id: str, *, confirm: bool = False) -> dict:
         """Forget one learned fact (the material it came from stays). Needs Full and
@@ -265,16 +286,18 @@ class _Documents:
         url: str | None = None,
         title: str = "",
         custom_id: str = "",
+        wait: bool = False,
     ) -> dict:
         """Hand in a document (its text, or a public ``url`` to fetch) to this key's write target.
         The same ``custom_id`` again is a no-op. The receipt is ``{id: "doc_…", kind: "file",
-        status, learning}``."""
+        status, learning}``; ``wait=True`` answers once it is learned (see ``memories.add``)."""
         body: dict[str, Any] = {"title": title, "custom_id": custom_id}
         if content is not None:
             body["content"] = content
         if url is not None:
             body["url"] = url
-        return self._c._request("POST", "/v1/documents/add", json=body)
+        receipt = self._c._request("POST", "/v1/documents/add", json=body)
+        return self._c._learned(receipt) if wait else receipt
 
     def delete(self, document_id: str, *, confirm: bool = False) -> dict:
         """Withdraw a document and what every Memory learned from it (hosted, the file goes to

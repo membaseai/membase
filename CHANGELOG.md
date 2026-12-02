@@ -1,5 +1,15 @@
 # Changelog
 
+## membase-ai 0.4.4 and @membaseai/membase 0.4.1 — add and wait for learning
+
+- `wait=True` on `memories.add`, `documents.add` and `add` (TypeScript `wait: true`): a write is
+  accepted at once and learned in the background, usually within a few seconds, and search
+  finds it only then. With `wait` the receipt comes back once learning settled — `status`
+  `succeeded`, `failed`, or `pending` with a `reason` such as `credits_used_up` — and
+  `APITimeoutError` after two minutes. The READMEs ran add and search back to back.
+- Local mode needs `membase-core` 0.3.8: search runs while a file is being learned instead of
+  waiting for it, and a note is learned with one model call instead of three.
+
 ## membase-ai 0.4.3 — the new Discord invite
 
 - The README, and with it the PyPI page, links the community Discord at

@@ -78,12 +78,18 @@ from membase import Membase
 m = Membase()                    # hosted
 # m = Membase(local=True)        # local, in ~/.membase
 
-m.memories.add("We picked Postgres for the ledger service.")   # a fact
+m.memories.add("We picked Postgres for the ledger service.", wait=True)   # a fact, learned
 m.search("what database is the ledger on?")                    # {"items": [...], "partial": [...]}
 m.add("Design notes …", custom_id="design-1")                   # a document
 m.profile_facts.list()                                         # who the user is (Your profile ticked)
 m.capabilities()                                               # what this key may do, and the rules
 ```
+
+A write is accepted at once and learned in the background, usually within a few seconds;
+search finds it once it is learned. `wait=True` on any add answers only then, with `status`
+`succeeded`, `failed`, or `pending` and a `reason` (`credits_used_up` when the account's AI
+credits are spent, which learns nothing until a plan, a model key or a connected Claude or
+ChatGPT account is added).
 
 No call names a Memory: reads cover every Memory the key reaches, and writes land in its write
 target (a key that reaches several Memories and has none is refused with `WriteTargetRequiredError`).
