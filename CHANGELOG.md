@@ -1,5 +1,12 @@
 # Changelog
 
+## @membaseai/membase-cli 0.4.1 — the npm pages name membase-ai
+
+- The README npm shows says `pip install 'membase-ai[local]'` (it still said
+  `unibaseio-membase[local]`), and so does the command's hint for local-only features. The
+  license names Membase. No other changes.
+  `@membaseai/membase` 0.4.1 (below) publishes its README the same way.
+
 ## membase-ai 0.4.4 and @membaseai/membase 0.4.1 — add and wait for learning
 
 - `wait=True` on `memories.add`, `documents.add` and `add` (TypeScript `wait: true`): a write is

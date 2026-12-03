@@ -5,7 +5,7 @@ import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
 import { ConfirmationRequiredError, Membase, MembaseError, type MembaseOptions } from "@membaseai/membase";
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.4.1";
 
 const INSTALL_LOCAL = "pip install 'membase-ai[local]'";
 const HOSTED_MCP_URL = "https://api.app.membase.com/mcp-http";

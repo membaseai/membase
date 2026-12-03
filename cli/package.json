@@ -1,6 +1,6 @@
 {
   "name": "@membaseai/membase-cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "The `membase` command for the hosted Membase API, without Python. Local memory, `serve` and `mcp` are in the Python package membase-ai.",
   "license": "MIT",
   "publishConfig": {
