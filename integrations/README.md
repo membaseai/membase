@@ -13,7 +13,7 @@ package, tests and README.
 | [`haystack/`](haystack) | Haystack (Python) | `membase-haystack` on PyPI | `pip install membase-haystack` |
 | [`hermes/`](hermes) | Hermes Agent | Hermes plugin `membase-ai` | `hermes plugins install membaseai/membase/integrations/hermes` |
 | [`langchain/`](langchain) | LangChain / LangGraph (Python) | `langchain-membase` on PyPI | `pip install langchain-membase` |
-| [`openclaw/`](openclaw) | OpenClaw | `@unibaseio/membase` on [ClawHub](https://clawhub.ai/unibaseio/plugins/membase) | `openclaw plugins install clawhub:@unibaseio/membase` |
+| [`openclaw/`](openclaw) | OpenClaw | `@membaseai/openclaw` on [ClawHub](https://clawhub.ai/membaseai/plugins/openclaw) | `openclaw plugins install clawhub:@membaseai/openclaw` |
 | [`strands/`](strands) | Strands Agents (Python) | `membase-strands` on PyPI | `pip install membase-strands` |
 
 ## What every integration does the same way
