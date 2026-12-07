@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/membaseai/"><img src="https://img.shields.io/pypi/v/membase-ai?label=pypi" alt="PyPI"></a>
+  <a href="https://pypi.org/project/membase-ai/"><img src="https://img.shields.io/pypi/v/membase-ai?label=pypi" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/@membaseai/membase"><img src="https://img.shields.io/npm/v/@membaseai/membase?label=npm" alt="npm"></a>
   <a href="https://github.com/membaseai/membase/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
@@ -20,7 +20,7 @@
   <a href="https://docs.membase.com">Docs</a> ·
   <a href="https://app.membase.com">Web app</a> ·
   <a href="https://discord.gg/hjrfr9qu9D">Discord</a> ·
-  <a href="https://x.com/Membase_">X</a>
+  <a href="https://x.com/Membase_AI">X</a>
 </p>
 
 <p align="center">
