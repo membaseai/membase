@@ -141,6 +141,20 @@ Gemini CLI, as an extension (it signs you in on first use; `/mcp auth membase` s
 gemini extensions install https://github.com/membaseai/membase
 ```
 
+OpenCode (V1 1.17.0 or newer, and V2), then sign in with `opencode mcp auth membase` or `/mcps`
+inside OpenCode:
+
+```bash
+opencode mcp add membase --url https://api.app.membase.com/mcp-http                # hosted
+opencode mcp add membase --url https://api.app.membase.com/mcp-http \
+  --header 'Authorization=Bearer {env:MEMBASE_API_KEY}'                           # hosted, developer key
+opencode mcp add membase -- membase --local mcp                                   # local
+```
+
+Add `--global` on V2 to use it in every project; V1 writes the global config already. Quote the
+header so the key stays in your environment, not in `opencode.json`. More:
+[OpenCode memory](https://membase.com/blog/opencode-memory).
+
 Cline: add the server to `cline_mcp_settings.json`; [llms-install.md](llms-install.md) has the
 entry, with and without a developer key.
 
