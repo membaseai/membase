@@ -13,6 +13,7 @@
   <a href="https://pypi.org/project/membase-ai/"><img src="https://img.shields.io/pypi/v/membase-ai?label=pypi" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/@membaseai/membase"><img src="https://img.shields.io/npm/v/@membaseai/membase?label=npm" alt="npm"></a>
   <a href="https://github.com/membaseai/membase/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+  <a href="https://glama.ai/mcp/servers/membaseai/membase"><img src="https://glama.ai/mcp/servers/membaseai/membase/badges/score.svg" alt="membaseai/membase MCP server"></a>
 </p>
 
 <p align="center">
