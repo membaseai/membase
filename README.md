@@ -133,8 +133,9 @@ claude mcp add --transport http membase https://api.app.membase.com/mcp-http \
   --header "Authorization: Bearer $MEMBASE_API_KEY"                             # hosted
 ```
 
-Hosted without the header, the connection signs you in and is read-only. Setup for Claude, ChatGPT,
-Cursor, Codex and other clients: [Connect your AI](https://docs.membase.com/connect/).
+Hosted without the header, the connection signs you in, and you choose what it may do on the
+consent screen. Setup for Claude, ChatGPT, Cursor, Codex and other clients:
+[Connect your AI](https://docs.membase.com/connect/).
 
 Gemini CLI, as an extension (it signs you in on first use; `/mcp auth membase` signs in again):
 
