@@ -1,5 +1,10 @@
 # Changelog
 
+## Hermes plugin membase-ai 0.5.2 — settings save under Mercury
+
+- `save_config` works in hosts whose `utils` has only a basic `atomic_json_write`, such as
+  Mercury. It raised `ImportError` there. The settings file is the same as before.
+
 ## Hermes plugin membase-ai 0.5.1 — the SDK declared in plugin.yaml too
 
 - `plugin.yaml` now lists the plugin's Python dependency (`membase-ai`), as `pyproject.toml`

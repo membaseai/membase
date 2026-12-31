@@ -376,6 +376,24 @@ def test_config_schema_and_save_config(home, load):
     assert KEY not in json.dumps(status)
 
 
+def test_save_config_needs_only_what_mercury_offers(home, load, monkeypatch):
+    # Mercury's `utils` has no read_json_or_empty, and its atomic_json_write has only these arguments.
+    import utils
+
+    write = utils.atomic_json_write
+
+    def mercury_write(path, value, *, mode=0o600, fsync_dir=False):
+        write(path, value, mode=mode)
+
+    monkeypatch.delattr(utils, "read_json_or_empty")
+    monkeypatch.setattr(utils, "atomic_json_write", mercury_write)
+    write_settings(home, recall_limit=9)
+    load().save_config({"capture_turns": "on"}, str(home))
+    saved = (home / "membase-ai.json").read_text()
+    assert json.loads(saved) == {"capture_turns": True, "recall_limit": 9}
+    assert saved.index("capture_turns") < saved.index("recall_limit")  # still written in key order
+
+
 def test_settings_of_the_former_unibaseio_membase_id_carry_over(home, load):
     # Before 0.5.0 the plugin id, and so its settings file, was `unibaseio-membase`.
     legacy = home / "unibaseio-membase.json"
