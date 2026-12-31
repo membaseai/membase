@@ -1,5 +1,12 @@
 # Changelog
 
+## Hermes plugin membase-ai 0.5.1 — the SDK declared in plugin.yaml too
+
+- `plugin.yaml` now lists the plugin's Python dependency (`membase-ai`), as `pyproject.toml`
+  already did. Hermes installs from `pyproject.toml`, so nothing changes there. Hosts that read
+  only `plugin.yaml`, such as Mercury, installed the plugin without the SDK, and it reported
+  itself unavailable.
+
 ## @membaseai/membase-cli 0.4.1 — the npm pages name membase-ai
 
 - The README npm shows says `pip install 'membase-ai[local]'` (it still said

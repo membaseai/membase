@@ -6,11 +6,13 @@ import json
 import logging
 import stat
 import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
+from ruamel.yaml import YAML
 
 KEY = "mbk_test_owner_key"
 
@@ -24,6 +26,16 @@ def write_settings(home: Path, **values: Any) -> None:
 
 
 # ---- registration and availability --------------------------------------------------------------
+
+
+def test_both_manifests_declare_the_same_version_and_dependencies():
+    # Hermes reads pyproject.toml; Mercury reads only plugin.yaml, and without the SDK the provider
+    # reports itself unavailable there.
+    root = Path(__file__).resolve().parent.parent
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    manifest = YAML(typ="safe").load((root / "plugin.yaml").read_text(encoding="utf-8"))
+    assert manifest["python_dependencies"] == project["dependencies"]
+    assert manifest["version"] == project["version"]
 
 
 def test_hermes_discovers_and_loads_the_user_plugin(home, load):

@@ -1,11 +1,15 @@
 name: membase-ai
-version: "0.5.0"
+version: "0.5.1"
 description: "Membase hosted memory: recalls passages (and, from media Memories, what matching photos and videos show or say) before each turn (time-boxed, fail-open) and adds membase_search, membase_search_media, membase_save and membase_profile. One API key per profile = one person."
 author: Membase
 license: MIT
 homepage: https://github.com/membaseai/membase/tree/main/integrations/hermes
 tags: [memory, hosted, semantic-search]
 requires_hermes: ">=0.22.2"
+# Hermes installs from pyproject.toml and ignores this list when that file is there. Hosts that read
+# only plugin.yaml (Mercury) install nothing without it. A test keeps the two equal.
+python_dependencies:
+  - "membase-ai>=0.4.1,<0.5"
 kind: exclusive  # one memory provider at a time (Hermes infers it too)
 # The provider's tools (membase_search, membase_search_media, membase_save, membase_profile) come from
 # MemoryProvider.get_tool_schemas(), not from register(ctx).

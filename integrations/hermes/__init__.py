@@ -56,7 +56,7 @@ except ImportError:  # pragma: no cover - exercised only before the dependency i
 
 logger = logging.getLogger(__name__)
 
-PLUGIN_VERSION = "0.5.0"
+PLUGIN_VERSION = "0.5.1"
 CONFIG_FILE = "membase-ai.json"
 # The settings file of releases before 0.5.0, when the plugin id was `unibaseio-membase`. Read while
 # CONFIG_FILE does not exist, never written and never deleted: an install still on the old id reads it.
