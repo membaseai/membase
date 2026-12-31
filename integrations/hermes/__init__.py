@@ -56,7 +56,7 @@ except ImportError:  # pragma: no cover - exercised only before the dependency i
 
 logger = logging.getLogger(__name__)
 
-PLUGIN_VERSION = "0.5.1"
+PLUGIN_VERSION = "0.5.2"
 CONFIG_FILE = "membase-ai.json"
 # The settings file of releases before 0.5.0, when the plugin id was `unibaseio-membase`. Read while
 # CONFIG_FILE does not exist, never written and never deleted: an install still on the old id reads it.
@@ -495,16 +495,17 @@ class MembaseMemoryProvider(MemoryProvider):
         ]
 
     def save_config(self, values: dict[str, Any], hermes_home: str) -> None:
-        from utils import atomic_json_write, read_json_or_empty
+        from utils import atomic_json_write
 
         # Start from the file in use, so the first save after the rename carries the old settings over.
-        current = read_json_or_empty(config_path(hermes_home))
+        current = _read_json_or_empty(config_path(hermes_home))
         path = Path(hermes_home) / CONFIG_FILE
         for key, value in (values or {}).items():
             if key in DEFAULTS:
                 current[key] = value
-        current = {k: v for k, v in _normalize(current).items() if k in current}
-        atomic_json_write(path, current, mode=0o600, sort_keys=True)
+        # Sorted here, not with sort_keys: Mercury's atomic_json_write takes no json.dump options.
+        current = {k: v for k, v in sorted(_normalize(current).items()) if k in current}
+        atomic_json_write(path, current, mode=0o600)
 
     def get_status_config(self, provider_config: dict) -> dict:
         """What `hermes memory status` prints: effective settings, no network call, never the key."""
