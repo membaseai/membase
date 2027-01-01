@@ -1,5 +1,11 @@
 # Changelog
 
+## @membaseai/eve 0.1.0 — memory for eve agents
+
+- A memory provider for [eve](https://eve.dev): recalls what is relevant before each turn and gives
+  the model `search` and `save`. It takes a project key, and every user of the agent has a Memory of
+  their own.
+
 ## Hermes plugin membase-ai 0.5.2 — settings save under Mercury
 
 - `save_config` works in hosts whose `utils` has only a basic `atomic_json_write`, such as

@@ -1,0 +1,56 @@
+{
+  "name": "@membaseai/eve",
+  "version": "0.1.0",
+  "description": "Membase memory for eve agents: one Memory per user, recalled before each turn.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "membase",
+    "memory",
+    "agent-memory",
+    "long-term-memory",
+    "eve",
+    "agents"
+  ],
+  "homepage": "https://membase.com",
+  "peerDependencies": {
+    "eve": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eve": "^1.32.0",
+    "typescript": "^5.6.2",
+    "vitest": "^4.1.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/membaseai/membase.git",
+    "directory": "integrations/eve"
+  }
+}
