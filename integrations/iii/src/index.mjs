@@ -2,7 +2,7 @@ import { registerWorker } from "iii-sdk";
 import { register } from "./worker.mjs";
 
 const iii = registerWorker(process.env.III_URL, {
-  workerName: "membase",
+  workerName: "@membaseai/membase",
   workerDescription: "Long-term memory in Membase: search, save, and recall before each agent turn.",
 });
 register(iii)
