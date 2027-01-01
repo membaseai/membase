@@ -47,6 +47,20 @@ jobs:
              'membase-ai>=0.4.1,<0.5' 'ruamel.yaml' pytest
       - run: .venv/bin/python -m pytest -q
         working-directory: integrations/hermes
+  iii:
+    # Its own lockfile, outside the npm workspaces: iii runs the bundle on Node 22.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/iii
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --workspaces=false
+      - run: npm test
+      - run: npm run build
   typescript:
     # npm workspaces: @membaseai/membase (typescript/) and @membaseai/membase-cli (cli/). The CLI
     # resolves the SDK from its build, so the SDK builds first.

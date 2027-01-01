@@ -1,0 +1,26 @@
+{
+  "name": "membase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Membase memory as an iii worker.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/membaseai/membase.git",
+    "directory": "integrations/iii"
+  },
+  "dependencies": {
+    "iii-sdk": "0.28.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

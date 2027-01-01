@@ -1,0 +1,16 @@
+iii: v1
+name: membase
+language: javascript
+deploy: bundle
+iii_engine_version: ">=0.28.0"
+manifest: package.json
+license: MIT
+repo: https://github.com/membaseai/membase
+tags: [memory, membase, recall, agent, context]
+description: Long-term memory in Membase. Agents search it, save to it, and get what is relevant before each turn.
+
+runtime:
+  kind: javascript
+
+scripts:
+  start: node ./dist/index.mjs

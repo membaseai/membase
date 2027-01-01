@@ -1,5 +1,10 @@
 # Changelog
 
+## iii worker membase 0.1.0 — memory for agents on iii
+
+- A worker for [iii](https://iii.dev): `membase::search`, `membase::save`, and recall of what is
+  relevant before each harness turn. One worker uses one Memory, with a developer key or a project key.
+
 ## Hermes plugin membase-ai 0.5.2 — settings save under Mercury
 
 - `save_config` works in hosts whose `utils` has only a basic `atomic_json_write`, such as
