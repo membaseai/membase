@@ -20,7 +20,7 @@ Needs iii 0.28 or later.
 2. Add the worker:
 
    ```bash
-   iii call compose::add worker=membase
+   iii call compose::add worker=@membaseai/membase
    ```
 
 3. Put the key in the worker's environment as `MEMBASE_API_KEY`, for example in an `env_file` of its

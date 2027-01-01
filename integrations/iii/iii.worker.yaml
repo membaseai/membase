@@ -1,5 +1,5 @@
 iii: v1
-name: membase
+name: "@membaseai/membase"
 language: javascript
 deploy: bundle
 iii_engine_version: ">=0.28.0"

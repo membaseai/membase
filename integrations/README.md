@@ -13,7 +13,7 @@ package, tests and README.
 | [`google-adk/`](google-adk) | Google ADK (Python) | `membase-google-adk` on PyPI | `pip install membase-google-adk` |
 | [`haystack/`](haystack) | Haystack (Python) | `membase-haystack` on PyPI | `pip install membase-haystack` |
 | [`hermes/`](hermes) | Hermes Agent | Hermes plugin `membase-ai` | `hermes plugins install membaseai/membase/integrations/hermes` |
-| [`iii/`](iii) | iii (any agent on the iii engine) | worker `membase` on the iii registry (once published) | `iii call compose::add worker=membase` |
+| [`iii/`](iii) | iii (any agent on the iii engine) | worker `@membaseai/membase` on the iii registry (once published) | `iii call compose::add worker=@membaseai/membase` |
 | [`langchain/`](langchain) | LangChain / LangGraph (Python) | `langchain-membase` on PyPI | `pip install langchain-membase` |
 | [`openclaw/`](openclaw) | OpenClaw | `@membaseai/openclaw` on [ClawHub](https://clawhub.ai/membaseai/plugins/openclaw) | `openclaw plugins install clawhub:@membaseai/openclaw` |
 | [`strands/`](strands) | Strands Agents (Python) | `membase-strands` on PyPI | `pip install membase-strands` |
