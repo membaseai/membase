@@ -1,6 +1,10 @@
 # Changelog
 
-## iii worker membase 0.1.0 — memory for agents on iii
+## iii worker @membaseai/membase 0.1.1
+
+- The setup steps say how to give the worker its key, and that the project has to be restarted.
+
+## iii worker @membaseai/membase 0.1.0 — memory for agents on iii
 
 - A worker for [iii](https://iii.dev): `membase::search`, `membase::save`, and recall of what is
   relevant before each harness turn. One worker uses one Memory, with a developer key or a project key.

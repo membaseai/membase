@@ -23,8 +23,25 @@ Needs iii 0.28 or later.
    iii call compose::add worker=@membaseai/membase
    ```
 
-3. Put the key in the worker's environment as `MEMBASE_API_KEY`, for example in an `env_file` of its
-   container in the compose file. Do not commit it.
+3. Put the key in a file next to `worker-compose.yaml`, such as `membase.env`, and do not commit it:
+
+   ```bash
+   MEMBASE_API_KEY=mbk_...
+   ```
+
+   Name that file in the worker's container in `worker-compose.yaml`:
+
+   ```yaml
+   containers:
+     membase:
+       env_file: [./membase.env]
+   ```
+
+4. Restart the whole project, which is what makes iii read the change:
+
+   ```bash
+   iii call compose::restart
+   ```
 
 Then try it:
 
